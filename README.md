@@ -17,8 +17,10 @@ compaction silently drop details.
   (goal, confirmed decisions, done work with evidence, open items, rejected
   options), start a successor chat named `<original>·reset N`, archive the
   old one — never delete it.
-- Optional dashboard space: one card per conversation sorted by risk, with
-  queue-mode buttons (scan one / scan all / count conversations / reset).
+- Optional dashboard space: one card per side chat sorted by risk, with
+  queue-mode buttons (scan one / scan all side chats / count side chats /
+  reset). The main chat is out of scope: it cannot be archived or deleted,
+  so it is excluded from the board, scanning and reset management entirely.
   Buttons only enqueue requests; the agent executes them on the next user
   turn, so idle cost is zero.
 

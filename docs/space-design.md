@@ -6,13 +6,16 @@ rebuild an equivalent.
 
 ## UI
 
-- One card per conversation (main chat + side chats), sorted by risk score
+- One card per side chat, sorted by risk score. The main chat is out of
+  scope (it cannot be archived or deleted): no card, no scanning, no reset,
+  not counted. Server actions reject main-chat measurements/scans/resets
+  and ignore main-chat entries in count syncs
   descending; unchecked chats last, shown grey as "not measured".
-- Each card: name, kind (main/side), score + level colour, used/trigger
+- Each card: name, score + level colour, used/trigger
   tokens, last-checked time, and two buttons: **Scan** and **Reset**.
   Reset is highlighted above score 70 but clickable at any score (with a
   confirmation dialog).
-- Header buttons: **Scan all conversations** and **Count conversations**.
+- Header buttons: **Scan all side chats** and **Count side chats**.
 - Archived chats move out of the active board; reset records and saved
   handovers are listed read-only below.
 
@@ -48,9 +51,7 @@ No automatic scanning cron (it burns quota).
 1. Agent generates the handover automatically (user fills no form).
 2. Create successor side chat seeded with the handover, named
    `<original>·重置N次` (N increments; never append "new").
-3. Archive the old side chat (never delete). The main chat cannot be
-   archived: its successor is a side chat, the original stays as the
-   reminder default.
+3. Archive the old side chat (never delete).
 4. Move any cron deliveries pointing at the archived chat.
 5. Measure the successor in its opening turn and upsert to the board.
 

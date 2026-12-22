@@ -1,0 +1,5 @@
+name: "context_warning"
+title: "AI 降智预警器"
+description: "Monitor conversation context load with a 0-100 risk score, warn before quality degrades, and prepare a clean handover when a chat gets crowded."
+category: "Work and knowledge"
+include_in_prompt: true

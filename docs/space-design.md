@@ -6,15 +6,29 @@ rebuild an equivalent.
 
 ## UI
 
-- One card per conversation (main chat + side chats), sorted by risk score
+- One card per side chat, sorted by risk score. The main chat is out of
+  scope (it cannot be archived or deleted): no card, no scanning, no reset,
+  not counted. Server actions reject main-chat measurements/scans/resets
+  and ignore main-chat entries in count syncs
   descending; unchecked chats last, shown grey as "not measured".
-- Each card: name, kind (main/side), score + level colour, used/trigger
-  tokens, last-checked time, and two buttons: **Scan** and **Reset**.
-  Reset is highlighted above score 70 but clickable at any score (with a
-  confirmation dialog).
-- Header buttons: **Scan all conversations** and **Count conversations**.
-- Archived chats move out of the active board; reset records and saved
-  handovers are listed read-only below.
+- Each card: name, score, used/trigger tokens, last-checked time, and
+  two buttons: **Scan** and **Reset**. Reset is highlighted above score
+  70 but clickable at any score (with a confirmation dialog).
+- One threshold scheme only: **70 = reset recommended, 90 = auto-reset**.
+  Cards show "x points to reset-recommended" (or "reset recommended" /
+  "will auto-reset" past the lines); the scale bar marks only 70 and 90.
+  No competing colour-level scheme on the board.
+- Staleness: a card last checked more than 24 hours ago greys out and is
+  labelled "data stale by x hours/days". Unchecked chats are grouped at
+  the top as their own section, never given an invented score.
+- Pending banner: queued requests are listed at the top with count,
+  type, queued-at time and wait duration. Each can be cancelled with a
+  two-step confirm; a cancelled request is never executed.
+- Header buttons: **Scan all side chats** and **Count side chats**.
+  Active chats are searchable by name. Archived chats move out of the
+  active board into a section collapsed by default; reset records and
+  saved handovers are listed read-only below.
+- Deliberately no trend/sparkline view (user decision, 2026-12-24).
 
 ## Queue protocol (important)
 
@@ -33,6 +47,10 @@ No automatic scanning cron (it burns quota).
 - `listPendingRequests()` — all pending sweep/scan/count/reset requests.
 - `requestScan / requestSweep / requestCount / requestReset` — enqueue
   from the UI; deduplicated while one is already pending.
+- `cancelPendingRequest(kind, id)` — cancel a still-pending request
+  (kind = sweep/scan/count/reset) from the pending banner; status
+  becomes `cancelled`, it is never executed, and write-back actions
+  reject cancelled requests. Done/failed/cancelled cannot be cancelled.
 - `updateScanRequest / updateSweepRequest / updateResetRequest` — agent
   writes back done/failed with the measured score or successor chat info.
 - `updateSweepProgress(doneCount, totalCount)` — live n/m on the button.
@@ -48,9 +66,7 @@ No automatic scanning cron (it burns quota).
 1. Agent generates the handover automatically (user fills no form).
 2. Create successor side chat seeded with the handover, named
    `<original>·重置N次` (N increments; never append "new").
-3. Archive the old side chat (never delete). The main chat cannot be
-   archived: its successor is a side chat, the original stays as the
-   reminder default.
+3. Archive the old side chat (never delete).
 4. Move any cron deliveries pointing at the archived chat.
 5. Measure the successor in its opening turn and upsert to the board.
 

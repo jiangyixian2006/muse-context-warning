@@ -17,10 +17,21 @@ compaction silently drop details.
   (goal, confirmed decisions, done work with evidence, open items, rejected
   options), start a successor chat named `<original>·reset N`, archive the
   old one — never delete it.
-- Optional dashboard space: one card per conversation sorted by risk, with
-  queue-mode buttons (scan one / scan all / count conversations / reset).
+- Optional dashboard space: one card per side chat sorted by risk, with
+  queue-mode buttons (scan one / scan all side chats / count side chats /
+  reset). The main chat is out of scope: it cannot be archived or deleted,
+  so it is excluded from the board, scanning and reset management entirely.
   Buttons only enqueue requests; the agent executes them on the next user
   turn, so idle cost is zero.
+- Dashboard queue visibility (2026-12-24): a pending-requests banner at
+  the top shows how many requests are queued, their type and how long
+  each has waited, with two-step-confirm cancel (`cancelPendingRequest`).
+  Cards checked more than 24 hours ago grey out and are labelled stale;
+  unchecked chats form their own group at the top. One threshold scheme
+  everywhere — 70 = reset recommended, 90 = auto-reset — and each card
+  shows "x points to reset-recommended". Active chats are searchable by
+  name; the archived section is collapsed by default. Deliberately no
+  trend/sparkline view.
 
 ## Scoring model (v2)
 

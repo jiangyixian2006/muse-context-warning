@@ -81,6 +81,24 @@ python3 skill/scripts/risk.py --used 75633 --trigger 272000 --turns 1 --topics 1
 - Dashboard buttons cannot wake the agent by themselves on Muse — that is
   why they are queue-mode. Execution happens on the user's next message.
 
+## Changelog
+
+- 2026-12-30: dashboard motion + startup pass. Risk scores roll digit by
+  digit (NumberFlow, respects reduced-motion); cards reflow with Motion
+  layout animation via `LazyMotion + m + domLayout` (layout without drag,
+  strict mode) instead of the full Motion import. First paint now makes
+  **one** aggregated `getBoard` request instead of five parallel ones
+  (conversations + reset/sweep/scan/count records; pending polling and
+  the older list actions unchanged). Cards are memoized and the 30-second
+  clock is isolated to the components that display it. JS bundle
+  484,129 → 466,077 B, first-paint requests 5 → 1.
+- 2026-12-26: archived predecessor chats are kept until the next memory
+  cleanup, where the user decides delete/keep per chat (never auto-delete).
+- 2026-12-25: unified tool-dashboard design language (light/dark tokens,
+  20/15/13 type scale, 44px touch targets, inline boot skeleton,
+  deferred mounting of collapsed sections); queue trigger rule: every
+  user turn in any chat first checks `listPendingRequests`.
+
 ## License
 
 MIT

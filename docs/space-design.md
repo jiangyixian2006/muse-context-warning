@@ -73,3 +73,22 @@ No automatic scanning cron (it burns quota).
 Thresholds: score > 90 auto-reset (pre-authorized, report after);
 70 < score ≤ 90 warn and let the user confirm via the Reset button;
 manual reset allowed at any score with confirmation.
+
+## Motion & startup (2026-12-30)
+
+- Scores use NumberFlow digit rolling (`respectMotionPreference` on);
+  unchecked cards still show "not measured", never an invented score.
+- Card reflow / expand-collapse uses Motion layout animation loaded as
+  `LazyMotion(strict) + m + domLayout` — layout features without
+  pan/drag. Do not import the full `motion` component; strict mode
+  catches regressions. Animation 140–240 ms ease-out, transform/opacity
+  only, instant under `prefers-reduced-motion`.
+- First paint is a single aggregated `getBoard()` action returning
+  conversations plus reset/sweep/scan/count records (same limits and
+  5 s/15 s pending polling as before; handover drafts still load on
+  idle). The older `list*` / `listPendingRequests` actions remain for
+  the agent queue protocol.
+- Cards are memoized with stable callbacks; the 30-second clock lives
+  in the leaf components that render wait/staleness labels, not the root.
+- Structural budget check: JS 484,129 → 466,077 B, requests 5 → 1.
+  Verify with byte/request counts, not noisy wall-clock timings.
